@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teka-Teki Silang - Kewirausahaan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #d4c5b0 0%, #b8a892 50%, #a89176 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect fill="%23f5ede0" width="100" height="100"/><path d="M0 0 L50 50 L0 100 M50 0 L100 50 L50 100 M100 0 L100 100" stroke="%23d4c5b0" stroke-width="0.5" fill="none" opacity="0.3"/></svg>'),
+                radial-gradient(circle at 20% 50%, rgba(245, 237, 224, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(168, 145, 118, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        @keyframes backgroundFloat {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.3; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: linear-gradient(to bottom, #f5ede0 0%, #ebe3d5 100%);
+            border-radius: 8px;
+            box-shadow: 
+                0 25px 80px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6),
+                0 0 0 1px rgba(101, 77, 47, 0.3);
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+            border: 8px solid #8b7355;
+            border-image: repeating-linear-gradient(
+                45deg,
+                #8b7355,
+                #8b7355 10px,
+                #6d5a47 10px,
+                #6d5a47 20px
+            ) 8;
+            animation: containerFadeIn 0.8s ease-out;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            background: linear-gradient(135deg, #654d2f 0%, #8b7355 100%);
+            z-index: -1;
+            border-radius: 12px;
+        }
+
+        @keyframes containerFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #654d2f, #8b7355, #654d2f);
+            border-radius: 2px;
+            animation: lineExpand 1.5s ease-out;
+        }
+
+        @keyframes lineExpand {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100px;
+            }
+        }
+
+        h1 {
+            color: #f5ede0;
+            margin-bottom: 10px;
+            font-size: 3em;
+            font-weight: 700;
+            background: none;
+            -webkit-background-clip: unset;
+            -webkit-text-fill-color: unset;
+            background-clip: unset;
+            text-shadow: 2px 2px 4px rgba(61, 47, 31, 0.3), 0 0 20px rgba(245, 237, 224, 0.2);
+            font-family: 'Georgia', serif;
+            letter-spacing: 2px;
+            animation: titleFadeIn 1s ease-out;
+            filter: none;
+        }
+
+        @keyframes titleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            color: #f5ede0;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-top: 8px;
+            font-family: 'Georgia', serif;
+            font-style: italic;
+            text-shadow: 1px 1px 3px rgba(61, 47, 31, 0.4);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .crossword-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .crossword {
+            display: grid;
+            gap: 3px;
+            background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+            padding: 3px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5ede0 100%);
+            border: none;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            animation: cellFadeIn 0.3s ease-out backwards;
+        }
+
+        @keyframes cellFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .cell.black {
+            background: linear-gradient(135deg, #654d2f 0%, #3d2f1f 100%);
+        }
+
+        .cell:not(.black) {
+            box-shadow: 0 1px 2px rgba(61, 47, 31, 0.15);
+            border: 1px solid #d4c5b0;
+        }
+
+        .cell:not(.black):hover {
+            transform: scale(1.08);
+            z-index: 10;
+            box-shadow: 0 3px 8px rgba(139, 115, 85, 0.3);
+            border-color: #a89176;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: transparent;
+            outline: none;
+            color: #3d2f1f;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .cell input:focus {
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%);
+            box-shadow: 0 0 0 2px rgba(139, 115, 85, 0.4);
+            animation: focusPulse 0.6s ease;
+        }
+
+        @keyframes focusPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .cell.correct input {
+            background: linear-gradient(135deg, #d4c5b0 0%, #c9a882 100%);
+            color: #3d2f1f;
+            animation: correctBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .cell.wrong input {
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%);
+            color: #654d2f;
+            animation: wrongShake 0.6s ease;
+        }
+
+        @keyframes correctBounce {
+            0% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(168, 145, 118, 0.7);
+            }
+            25% { 
+                transform: scale(1.15) rotate(3deg);
+                box-shadow: 0 0 0 10px rgba(168, 145, 118, 0);
+            }
+            50% {
+                transform: scale(0.95) rotate(-3deg);
+            }
+            75% {
+                transform: scale(1.05) rotate(1deg);
+            }
+            100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 0 0 0 0 rgba(168, 145, 118, 0);
+            }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            10%, 30%, 50%, 70%, 90% { 
+                transform: translateX(-10px) rotate(-3deg);
+                box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.5);
+            }
+            20%, 40%, 60%, 80% { 
+                transform: translateX(10px) rotate(3deg);
+                box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.5);
+            }
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 9px;
+            font-weight: 800;
+            color: #654d2f;
+            background: rgba(245, 237, 224, 0.9);
+            padding: 1px 3px;
+            border-radius: 3px;
+            line-height: 1;
+            animation: numberPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) backwards;
+            font-family: 'Georgia', serif;
+            border: 1px solid #d4c5b0;
+        }
+
+        @keyframes numberPop {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(-180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .clues-container {
+            background: linear-gradient(135deg, #f5ede0 0%, #e8dcc8 100%);
+            padding: 25px;
+            border-radius: 12px;
+            height: fit-content;
+            box-shadow: 0 6px 18px rgba(61, 47, 31, 0.12);
+            border: 3px solid #a89176;
+        }
+
+        .clues-section {
+            margin-bottom: 30px;
+        }
+
+        .clues-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .clues-section h3 {
+            color: #3d2f1f;
+            margin-bottom: 18px;
+            font-size: 1.4em;
+            font-weight: 700;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #a89176 0%, #8b7355 100%);
+            color: #f5ede0;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(139, 115, 85, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideInRight 0.6s ease-out;
+            font-family: 'Georgia', serif;
+            border: 2px solid #654d2f;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .clue-item {
+            margin-bottom: 10px;
+            padding: 14px 16px;
+            background: linear-gradient(135deg, #faf8f3 0%, #f5ede0 100%);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #d4c5b0;
+            box-shadow: 0 2px 6px rgba(61, 47, 31, 0.08);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease-out backwards;
+            color: #3d2f1f;
+            font-family: 'Georgia', serif;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .clue-item:nth-child(1) { animation-delay: 0.1s; }
+        .clue-item:nth-child(2) { animation-delay: 0.15s; }
+        .clue-item:nth-child(3) { animation-delay: 0.2s; }
+        .clue-item:nth-child(4) { animation-delay: 0.25s; }
+        .clue-item:nth-child(5) { animation-delay: 0.3s; }
+        .clue-item:nth-child(6) { animation-delay: 0.35s; }
+
+        .clue-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #8b7355 0%, #654d2f 100%);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .clue-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .clue-item:hover {
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%);
+            border-color: #8b7355;
+            transform: translateX(8px);
+            box-shadow: 0 3px 12px rgba(139, 115, 85, 0.25);
+        }
+
+        .clue-item.active {
+            background: linear-gradient(135deg, #a89176 0%, #8b7355 100%);
+            color: #f5ede0;
+            border-color: #654d2f;
+            box-shadow: 0 4px 14px rgba(139, 115, 85, 0.4);
+            animation: activeGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes activeGlow {
+            0%, 100% {
+                box-shadow: 0 4px 14px rgba(139, 115, 85, 0.4);
+            }
+            50% {
+                box-shadow: 0 5px 18px rgba(139, 115, 85, 0.5);
+            }
+        }
+
+        .clue-item.active .clue-number {
+            color: #f5ede0;
+        }
+
+        .clue-number {
+            font-weight: 800;
+            color: #8b7355;
+            margin-right: 10px;
+            font-size: 1.1em;
+            display: inline-block;
+            min-width: 25px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 16px 40px;
+            font-size: 17px;
+            border: 3px solid #8b7355;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(61, 47, 31, 0.2);
+            animation: buttonFadeIn 0.8s ease-out backwards;
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5ede0 0%, #e8dcc8 100%);
+        }
+
+        @keyframes buttonFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button:nth-child(1) { animation-delay: 0.2s; }
+        button:nth-child(2) { animation-delay: 0.3s; }
+        button:nth-child(3) { animation-delay: 0.4s; }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(45deg, transparent, rgba(139, 115, 85, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover::after {
+            transform: translateX(100%);
+        }
+
+        button span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #a89176 0%, #8b7355 100%);
+            color: #f5ede0;
+            border-color: #654d2f;
+        }
+
+        .btn-check:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(139, 115, 85, 0.4);
+            background: linear-gradient(135deg, #8b7355 0%, #654d2f 100%);
+        }
+
+        .btn-check:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reveal {
+            background: linear-gradient(135deg, #d4a574 0%, #b8945f 100%);
+            color: #3d2f1f;
+            border-color: #8b7355;
+        }
+
+        .btn-reveal:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(184, 148, 95, 0.4);
+            background: linear-gradient(135deg, #b8945f 0%, #9d7d4c 100%);
+        }
+
+        .btn-reveal:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #c9a882 0%, #a89176 100%);
+            color: #3d2f1f;
+            border-color: #8b7355;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(168, 145, 118, 0.4);
+            background: linear-gradient(135deg, #a89176 0%, #8b7355 100%);
+        }
+
+        .btn-reset:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%);
+            color: #3d2f1f;
+            border-color: #a89176;
+        }
+
+        .btn-hint:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(212, 197, 176, 0.4);
+            background: linear-gradient(135deg, #d4c5b0 0%, #c9a882 100%);
+        }
+
+        .btn-hint:active {
+            transform: translateY(-1px);
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 1.4em;
+            font-weight: 700;
+            min-height: 40px;
+            padding: 16px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #d4c5b0 0%, #c9a882 100%);
+            color: #3d2f1f;
+            animation: successCelebration 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), successPulse 1.5s ease-in-out infinite 0.8s;
+            box-shadow: 0 4px 18px rgba(168, 145, 118, 0.4);
+            border: 2px solid #8b7355;
+        }
+
+        @keyframes successCelebration {
+            0% {
+                transform: scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1) rotate(10deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes successPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 4px 18px rgba(168, 145, 118, 0.4);
+            }
+            50% { 
+                transform: scale(1.03);
+                box-shadow: 0 6px 28px rgba(168, 145, 118, 0.6);
+            }
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%);
+            color: #654d2f;
+            box-shadow: 0 4px 18px rgba(139, 115, 85, 0.4);
+            animation: errorShake 0.6s ease;
+            border: 2px solid #a89176;
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        .locked-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #a89176 0%, #8b7355 100%);
+            color: #f5ede0;
+            padding: 20px 40px;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 700;
+            box-shadow: 0 8px 32px rgba(139, 115, 85, 0.5);
+            z-index: 100000;
+            animation: lockedMessageShow 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: opacity 0.3s ease;
+            font-family: 'Georgia', serif;
+            border: 3px solid #654d2f;
+        }
+
+        .locked-message i {
+            font-size: 1.5em;
+            animation: lockShake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes lockedMessageShow {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @keyframes lockShake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @media (max-width: 1200px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            .clues-container {
+                order: 2;
+            }
+
+            .crossword-container {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .cell {
+                width: 32px;
+                height: 32px;
+            }
+
+            .cell input {
+                font-size: 14px;
+            }
+
+            .cell-number {
+                font-size: 8px;
+            }
+
+            button {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+
+            .game-area {
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cell {
+                width: 28px;
+                height: 28px;
+            }
+
+            .cell input {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧩 Teka-Teki Silang</h1>
+            <p class="subtitle">Tema: Kewirausahaan & Bisnis</p>
+        </div>
+        
+        <div class="game-area">
+            <div class="crossword-container">
+                <div class="crossword" id="crossword"></div>
+            </div>
+            
+            <div class="clues-container">
+                <div class="clues-section">
+                    <div class="clue-item">
+                        <span class="clue-number">1.</span>
+                        Pembaruan yang membuat produk usaha menjadi unik dan berbeda dari pesaing.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">2.</span>
+                        Ketidakpastian yang dapat menimbulkan kerugian dalam menjalankan usaha.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">3.</span>
+                        Proses mengatur sumber daya agar tujuan usaha tercapai.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">4.</span>
+                        Orang yang menciptakan atau mengembangkan ide usaha baru.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">5.</span>
+                        Risiko usaha yang terjadi karena pelanggan gagal membayar tagihan.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">6.</span>
+                        Selisih positif antara pendapatan dan biaya produksi.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">7.</span>
+                        Sumber daya awal yang digunakan untuk memulai bisnis.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">8.</span>
+                        Analisis untuk menilai kekuatan, kelemuhan, peluang, dan ancaman usaha.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">9.</span>
+                        Pihak yang menggunakan atau membeli produk perangkat lunak.
+                    </div>
+                    <div class="clue-item">
+                        <span class="clue-number">10.</span>
+                        Tempat atau lingkungan di mana produk dan jasa diperjualbelikan.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn-check" onclick="checkAnswers()"><span>✓ Periksa Semua</span></button>
+            <button class="btn-reveal" onclick="revealAnswers()"><span>💡 Tampilkan Jawaban</span></button>
+            <button class="btn-reset" onclick="resetGame()"><span>🔄 Ulangi</span></button>
+            <button class="btn-hint" onclick="showHint()"><span>🔍 Hint</span></button>
+        </div>
+        
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Grid structure (15x15)
+        const grid = [
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ','1i',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','2r',' ',' ',' ','3m',' ','n',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','4i','n','o','v','a','t','o','r',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','s',' ',' ',' ','n',' ','v',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','i',' ',' ',' ','a',' ','a',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','k',' ',' ',' ','j',' ','s',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ','o',' ','5k','r','e','d','i','t',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ','e',' ','m',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ','6m',' ',' ',' ',' ',' ','u',' ','e',' ',' ',' ',' ',' '],
+            [' ',' ','7s','w','o','t',' ',' ',' ',' ','n',' ','n',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ','d',' ',' ',' ',' ',' ','t',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ','a',' ',' ',' ',' ',' ','u',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ','8p','e','l','a','n','g','g','a','n',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ','g',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ','9p','a','s','a','r',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ','n',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' '],
+            [' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ',' ']
+        ];
+
+        const answers = {
+            // INOVASI (menurun) - kolom 14
+            '1-14': 'I', '2-14': 'N', '3-14': 'O', '4-14': 'V', '5-14': 'A', '6-14': 'S', '7-14': 'I',
+            // RISIKO (menurun) - kolom 8
+            '2-8': 'R', '3-8': 'I', '4-8': 'S', '5-8': 'I', '6-8': 'K', '7-8': 'O',
+            // MANAJEMEN (menurun) - kolom 12
+            '2-12': 'M', '3-12': 'A', '4-12': 'N', '5-12': 'A', '6-12': 'J', '7-12': 'E', '8-12': 'M', '9-12': 'E', '10-12': 'N',
+            // INOVATOR (mendatar) - baris 3
+            '3-8': 'I', '3-9': 'N', '3-10': 'O', '3-11': 'V', '3-12': 'A', '3-13': 'T', '3-14': 'O', '3-15': 'R',
+            // KREDIT (mendatar) - baris 7
+            '7-10': 'K', '7-11': 'R', '7-12': 'E', '7-13': 'D', '7-14': 'I', '7-15': 'T',
+            // MODAL (menurun) - kolom 4
+            '9-4': 'M', '10-4': 'O', '11-4': 'D', '12-4': 'A', '13-4': 'L',
+            // KEUNTUNGAN (menurun) - kolom 10 (K berbagi dengan KREDIT)
+            '7-10': 'K', '8-10': 'E', '9-10': 'U', '10-10': 'N', '11-10': 'T', '12-10': 'U', '13-10': 'G', '14-10': 'A', '15-10': 'N',
+            // SWOT (mendatar) - baris 10
+            '10-2': 'S', '10-3': 'W', '10-4': 'O', '10-5': 'T',
+            // PELANGGAN (mendatar) - baris 13
+            '13-2': 'P', '13-3': 'E', '13-4': 'L', '13-5': 'A', '13-6': 'N', '13-7': 'G', '13-8': 'G', '13-9': 'A', '13-10': 'N',
+            // PASAR (mendatar) - baris 15
+            '15-9': 'P', '15-10': 'A', '15-11': 'S', '15-12': 'A', '15-13': 'R'
+        };
+
+        const numbers = {
+            '1-14': '1',  // INOVASI (menurun)
+            '2-8': '2',   // RISIKO (menurun)
+            '2-12': '3',  // MANAJEMEN (menurun)
+            '3-8': '4',   // INOVATOR (mendatar)
+            '7-10': '5',  // KREDIT (mendatar)
+            '9-4': '6',   // MODAL (mendatar)
+            '10-2': '7',  // SWOT (mendatar)
+            '13-2': '8',  // PELANGGAN (mendatar)
+            '15-9': '9',   // PASAR (mendatar)
+            '8-10': '10'  // KEUNTUNGAN (menurun)
+        };
+
+        function createCrossword() {
+            const crosswordDiv = document.getElementById('crossword');
+            crosswordDiv.style.gridTemplateColumns = `repeat(${grid[0].length}, 40px)`;
+            crosswordDiv.style.gridTemplateRows = `repeat(${grid.length}, 40px)`;
+
+            grid.forEach((row, rowIndex) => {
+                row.forEach((cell, colIndex) => {
+                    const cellDiv = document.createElement('div');
+                    cellDiv.className = 'cell';
+                    
+                    // Add staggered animation delay
+                    cellDiv.style.animationDelay = `${(rowIndex + colIndex) * 0.02}s`;
+                    
+                    if (cell === ' ') {
+                        cellDiv.classList.add('black');
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.dataset.row = rowIndex;
+                        input.dataset.col = colIndex;
+                        
+                        input.addEventListener('input', function(e) {
+                            this.value = this.value.toUpperCase();
+                            
+                            // Auto-check jawaban
+                            const key = `${rowIndex}-${colIndex}`;
+                            const correctAnswer = answers[key];
+                            
+                            this.parentElement.classList.remove('correct', 'wrong');
+                            
+                            if (this.value) {
+                                if (this.value === correctAnswer) {
+                                    this.parentElement.classList.add('correct');
+                                    playSound('correct');
+                                    
+                                    // Check if word is complete
+                                    checkWordComplete(rowIndex, colIndex);
+                                    
+                                    // Auto-check if all complete
+                                    setTimeout(() => {
+                                        autoCheckComplete();
+                                    }, 100);
+                                    
+                                    // Auto-move to next cell in the same word (only if correct)
+                                    moveToNextCellInWord(rowIndex, colIndex);
+                                } else {
+                                    this.parentElement.classList.add('wrong');
+                                    playSound('wrong');
+                                    // Vibrate if supported
+                                    if (navigator.vibrate) {
+                                        navigator.vibrate(50);
+                                    }
+                                    // Don't auto-move if wrong - stay on current cell
+                                }
+                            }
+                            
+                            updateProgress();
+                            saveState();
+                        });
+                        
+                        input.addEventListener('focus', function() {
+                            // Track last focused cell
+                            const currentCellKey = `${rowIndex}-${colIndex}`;
+                            
+                            // Always auto-select word when focusing on a cell
+                            autoSelectWord(rowIndex, colIndex);
+                            
+                            lastFocusedCell = currentCellKey;
+                        });
+                        
+                        input.addEventListener('keydown', function(e) {
+                            // Check if cell is locked
+                            if (this.readOnly && e.key !== 'Tab' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') {
+                                e.preventDefault();
+                                
+                                // Show locked message
+                                showLockedMessage();
+                                
+                                // Shake animation
+                                this.parentElement.style.animation = 'none';
+                                setTimeout(() => {
+                                    this.parentElement.style.animation = 'wrongShake 0.3s ease';
+                                }, 10);
+                                
+                                return;
+                            }
+                            
+                            if (e.key === 'Backspace') {
+                                if (!this.value) {
+                                    e.preventDefault();
+                                    moveToPrevCellInWord(rowIndex, colIndex);
+                                } else {
+                                    // Clear and stay
+                                    this.value = '';
+                                    this.parentElement.classList.remove('correct', 'wrong');
+                                    updateProgress();
+                                    saveState();
+                                }
+                            } else if (e.key === 'ArrowRight') {
+                                e.preventDefault();
+                                // Always move to next cell in word or auto-switch
+                                moveToNextCellInWord(rowIndex, colIndex);
+                            } else if (e.key === 'ArrowLeft') {
+                                e.preventDefault();
+                                // Always move to previous cell in word
+                                moveToPrevCellInWord(rowIndex, colIndex);
+                            } else if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                // Move down in grid
+                                const moved = moveToCell(rowIndex + 1, colIndex);
+                                if (moved) {
+                                    autoSelectWord(rowIndex + 1, colIndex);
+                                }
+                            } else if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                // Move up in grid
+                                const moved = moveToCell(rowIndex - 1, colIndex);
+                                if (moved) {
+                                    autoSelectWord(rowIndex - 1, colIndex);
+                                }
+                            } else if (e.key === 'Tab') {
+                                e.preventDefault();
+                                moveToNextWord();
+                            } else if (e.key === ' ' && !this.value) {
+                                e.preventDefault();
+                                toggleDirection();
+                            } else if (e.key === 'Delete') {
+                                e.preventDefault();
+                                this.value = '';
+                                this.parentElement.classList.remove('correct', 'wrong');
+                                updateProgress();
+                                saveState();
+                            }
+                        });
+                        
+                        cellDiv.appendChild(input);
+                        
+                        const key = `${rowIndex}-${colIndex}`;
+                        if (numbers[key]) {
+                            const numberSpan = document.createElement('span');
+                            numberSpan.className = 'cell-number';
+                            numberSpan.textContent = numbers[key];
+                            numberSpan.style.animationDelay = `${(rowIndex + colIndex) * 0.02 + 0.3}s`;
+                            cellDiv.appendChild(numberSpan);
+                        }
+                    }
+                    
+                    crosswordDiv.appendChild(cellDiv);
+                });
+            });
+        }
+
+        function moveToCell(row, col) {
+            if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length) {
+                if (grid[row][col] !== ' ') {
+                    const input = document.querySelector(`input[data-row="${row}"][data-col="${col}"]`);
+                    if (input) {
+                        input.focus();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Move to next cell in the same word
+        function moveToNextCellInWord(row, col) {
+            if (!selectedWord || !currentDirection) {
+                // Auto-select word if not selected
+                autoSelectWord(row, col);
+                return;
+            }
+
+            const positions = wordPositions[currentDirection]?.[selectedWord];
+            if (!positions) {
+                // Fallback to basic move
+                moveToNextCell(row, col);
+                return;
+            }
+
+            // Find current position in word
+            const currentIndex = positions.findIndex(p => p.row === row && p.col === col);
+            if (currentIndex === -1) {
+                return;
+            }
+            
+            // Find next unlocked cell in same word
+            let nextIndex = currentIndex + 1;
+            while (nextIndex < positions.length) {
+                const nextPos = positions[nextIndex];
+                const input = document.querySelector(`input[data-row="${nextPos.row}"][data-col="${nextPos.col}"]`);
+                
+                if (input && !input.readOnly) {
+                    // Found unlocked cell, move to it
+                    input.focus();
+                    input.select();
+                    return;
+                }
+                nextIndex++;
+            }
+            
+            // No more unlocked cells in this word
+            // Check if we just completed the word
+            const allFilled = positions.every(pos => {
+                const inp = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                return inp && inp.value;
+            });
+            
+            if (allFilled) {
+                // Word complete, wait for lock check then move
+                setTimeout(() => {
+                    const firstInput = document.querySelector(`input[data-row="${positions[0].row}"][data-col="${positions[0].col}"]`);
+                    if (firstInput && firstInput.readOnly) {
+                        // Word is locked, move to next
+                        moveToNextWord();
+                    }
+                }, 150);
+            } else {
+                // Word not complete but no unlocked cells ahead
+                // Stay at current position
+            }
+        }
+
+        // Auto-select word based on current cell - prioritize across
+        function autoSelectWord(row, col) {
+            const wordsFound = { across: [], down: [] };
+            
+            // Find all words containing this cell
+            for (let dir in wordPositions) {
+                for (let num in wordPositions[dir]) {
+                    const positions = wordPositions[dir][num];
+                    const found = positions.find(p => p.row === row && p.col === col);
+                    if (found) {
+                        wordsFound[dir].push(num);
+                    }
+                }
+            }
+            
+            // Priority: across > down, or keep current direction if available
+            let chosenDir = null;
+            let chosenWord = null;
+            
+            if (currentDirection && wordsFound[currentDirection].length > 0) {
+                // Keep current direction if this cell belongs to a word in that direction
+                chosenDir = currentDirection;
+                chosenWord = wordsFound[currentDirection][0];
+            } else if (wordsFound.across.length > 0) {
+                // Prioritize across
+                chosenDir = 'across';
+                chosenWord = wordsFound.across[0];
+            } else if (wordsFound.down.length > 0) {
+                chosenDir = 'down';
+                chosenWord = wordsFound.down[0];
+            }
+            
+            if (chosenDir && chosenWord) {
+                currentDirection = chosenDir;
+                selectedWord = chosenWord;
+                highlightWord(chosenDir, chosenWord);
+                showDirectionIndicator();
+                activateClue(chosenDir, chosenWord);
+            }
+        }
+
+        // Move to previous cell in the same word
+        function moveToPrevCellInWord(row, col) {
+            if (!selectedWord || !currentDirection) {
+                autoSelectWord(row, col);
+                return;
+            }
+
+            const positions = wordPositions[currentDirection]?.[selectedWord];
+            if (!positions) {
+                moveToPrevCell(row, col);
+                return;
+            }
+
+            // Find current position in word
+            const currentIndex = positions.findIndex(p => p.row === row && p.col === col);
+            if (currentIndex <= 0) {
+                // First cell - move to previous word
+                moveToPreviousWord();
+                return;
+            }
+
+            // Move to previous cell in same word
+            const prevPos = positions[currentIndex - 1];
+            const input = document.querySelector(`input[data-row="${prevPos.row}"][data-col="${prevPos.col}"]`);
+            if (input) {
+                setTimeout(() => {
+                    input.focus();
+                    input.select();
+                    input.parentElement.classList.add('current-cell');
+                }, 50);
+            }
+        }
+
+        // Move to previous word - follows clue order 10-1
+        function moveToPreviousWord() {
+            // Get current clue number
+            const currentClueNum = getClueNumber(currentDirection, selectedWord);
+            
+            if (!currentClueNum) {
+                // No current clue, start from clue 10
+                const mapping = clueToWord['10'];
+                currentDirection = mapping.direction;
+                selectedWord = mapping.word;
+            } else {
+                // Find previous unlocked clue in reverse order
+                let prevClueNum = parseInt(currentClueNum);
+                let foundUnlocked = false;
+                let attempts = 0;
+                
+                while (!foundUnlocked && attempts < 10) {
+                    prevClueNum--;
+                    if (prevClueNum < 1) prevClueNum = 10; // Wrap around
+                    
+                    const mapping = clueToWord[prevClueNum.toString()];
+                    if (mapping) {
+                        const positions = wordPositions[mapping.direction]?.[mapping.word];
+                        
+                        if (positions) {
+                            // Check if word has any unlocked cell
+                            const hasUnlocked = positions.some(pos => {
+                                const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                                return input && !input.readOnly;
+                            });
+                            
+                            if (hasUnlocked) {
+                                currentDirection = mapping.direction;
+                                selectedWord = mapping.word;
+                                foundUnlocked = true;
+                            }
+                        }
+                    }
+                    
+                    attempts++;
+                }
+                
+                if (!foundUnlocked) return;
+            }
+            
+            // Activate clue using helper
+            activateClue(currentDirection, selectedWord);
+            
+            highlightWord(currentDirection, prevWord);
+            showDirectionIndicator();
+            
+            // Focus on last cell of previous word
+            const positions = wordPositions[currentDirection][prevWord];
+            if (positions && positions.length > 0) {
+                const lastPos = positions[positions.length - 1];
+                const input = document.querySelector(`input[data-row="${lastPos.row}"][data-col="${lastPos.col}"]`);
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }
+        }
+
+        function moveToNextCell(row, col) {
+            let nextCol = col + 1;
+            let nextRow = row;
+            
+            while (nextRow < grid.length) {
+                while (nextCol < grid[0].length) {
+                    if (grid[nextRow][nextCol] !== ' ') {
+                        const nextInput = document.querySelector(`input[data-row="${nextRow}"][data-col="${nextCol}"]`);
+                        if (nextInput) {
+                            nextInput.focus();
+                            return;
+                        }
+                    }
+                    nextCol++;
+                }
+                nextRow++;
+                nextCol = 0;
+            }
+        }
+
+        function moveToPrevCell(row, col) {
+            let prevCol = col - 1;
+            let prevRow = row;
+            
+            while (prevRow >= 0) {
+                while (prevCol >= 0) {
+                    if (grid[prevRow][prevCol] !== ' ') {
+                        const prevInput = document.querySelector(`input[data-row="${prevRow}"][data-col="${prevCol}"]`);
+                        if (prevInput) {
+                            prevInput.focus();
+                            return;
+                        }
+                    }
+                    prevCol--;
+                }
+                prevRow--;
+                prevCol = grid[0].length - 1;
+            }
+        }
+
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('.cell input');
+            let correct = 0;
+            let total = 0;
+            let hasEmpty = false;
+            
+            inputs.forEach(input => {
+                const row = input.dataset.row;
+                const col = input.dataset.col;
+                const key = `${row}-${col}`;
+                const correctAnswer = answers[key];
+                
+                total++;
+                input.parentElement.classList.remove('correct', 'wrong');
+                
+                if (!input.value) {
+                    hasEmpty = true;
+                } else if (input.value.toUpperCase() === correctAnswer) {
+                    setTimeout(() => {
+                        input.parentElement.classList.add('correct');
+                    }, Math.random() * 300);
+                    correct++;
+                } else {
+                    setTimeout(() => {
+                        input.parentElement.classList.add('wrong');
+                    }, Math.random() * 300);
+                }
+            });
+            
+            const message = document.getElementById('message');
+            setTimeout(() => {
+                if (correct === total) {
+                    message.textContent = '🎉 SELAMAT! Semua jawaban BENAR! 🎊';
+                    message.className = 'message success';
+                    createConfetti();
+                    clearInterval(timerInterval);
+                } else if (hasEmpty) {
+                    message.textContent = `📝 ${correct} benar dari ${total} kotak (Masih ada yang kosong)`;
+                    message.className = 'message';
+                } else {
+                    message.textContent = `✓ ${correct} benar dari ${total} kotak - Coba lagi!`;
+                    message.className = 'message';
+                }
+            }, 400);
+        }
+
+        // Auto-check if puzzle is complete
+        function autoCheckComplete() {
+            const inputs = document.querySelectorAll('.cell input');
+            let allFilled = true;
+            let allCorrect = true;
+            
+            inputs.forEach(input => {
+                if (!input.value) {
+                    allFilled = false;
+                } else {
+                    const row = input.dataset.row;
+                    const col = input.dataset.col;
+                    const key = `${row}-${col}`;
+                    if (input.value !== answers[key]) {
+                        allCorrect = false;
+                    }
+                }
+            });
+            
+            if (allFilled && allCorrect) {
+                setTimeout(() => {
+                    const message = document.getElementById('message');
+                    message.textContent = '🎉 SEMPURNA! Semua jawaban BENAR! 🎊';
+                    message.className = 'message success';
+                    createConfetti();
+                    clearInterval(timerInterval);
+                    
+                    // Save completion time
+                    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                    const minutes = Math.floor(elapsed / 60);
+                    const seconds = elapsed % 60;
+                    const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+                    setTimeout(() => {
+                        alert(`🏆 SELAMAT! 🏆\n\nAnda menyelesaikan TTS dalam waktu: ${timeStr}\n\nSkor tersimpan di sistem!`);
+                    }, 1000);
+                }, 500);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#a89176', '#8b7355', '#d4c5b0', '#c9a882', '#654d2f'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-20px';
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.zIndex = '9999';
+                    confetti.style.pointerEvents = 'none';
+                    document.body.appendChild(confetti);
+                    
+                    const fall = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight + 20}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 1000,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    });
+                    
+                    fall.onfinish = () => confetti.remove();
+                }, i * 30);
+            }
+        }
+
+        function revealAnswers() {
+            const inputs = document.querySelectorAll('.cell input');
+            let delay = 0;
+            
+            inputs.forEach(input => {
+                const row = input.dataset.row;
+                const col = input.dataset.col;
+                const key = `${row}-${col}`;
+                
+                setTimeout(() => {
+                    input.value = answers[key];
+                    input.parentElement.classList.remove('wrong');
+                    input.parentElement.classList.add('correct');
+                }, delay);
+                
+                delay += 20;
+            });
+            
+            const message = document.getElementById('message');
+            setTimeout(() => {
+                message.textContent = '💡 Jawaban ditampilkan!';
+                message.className = 'message';
+            }, delay);
+        }
+
+        function resetGame() {
+            const inputs = document.querySelectorAll('.cell input');
+            let delay = 0;
+            
+            inputs.forEach(input => {
+                setTimeout(() => {
+                    input.value = '';
+                    input.parentElement.classList.remove('correct', 'wrong', 'locked');
+                    input.readOnly = false;
+                    input.style.cursor = '';
+                    input.style.fontWeight = '';
+                    input.removeAttribute('data-locked');
+                }, delay);
+                delay += 10;
+            });
+            
+            // Reset clues
+            document.querySelectorAll('.clue-item').forEach(clue => {
+                clue.style.textDecoration = '';
+                clue.style.opacity = '';
+                clue.style.pointerEvents = '';
+                clue.innerHTML = clue.innerHTML.replace('✓ ', '');
+            });
+            
+            const message = document.getElementById('message');
+            message.textContent = '';
+            message.className = 'message';
+            
+            // Reset timer
+            startTime = Date.now();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Clear localStorage
+            localStorage.removeItem('crossword-state');
+            
+            // Reset selection
+            selectedWord = null;
+            currentDirection = 'across';
+            
+            setTimeout(() => {
+                if (inputs.length > 0) {
+                    // Auto-start again
+                    selectedWord = '4';
+                    highlightWord('across', '4');
+                    showDirectionIndicator();
+                    
+                    // Activate first clue (clue #1)
+                    activateClue('across', '4');
+                    
+                    const positions = wordPositions.across['4'];
+                    if (positions && positions.length > 0) {
+                        const firstPos = positions[0];
+                        const input = document.querySelector(`input[data-row="${firstPos.row}"][data-col="${firstPos.col}"]`);
+                        if (input) {
+                            input.focus();
+                        }
+                    }
+                }
+            }, delay + 200);
+        }
+
+        // Show hint - reveal one random empty cell
+        function showHint() {
+            const inputs = document.querySelectorAll('.cell input');
+            const emptyCells = Array.from(inputs).filter(input => !input.value);
+            
+            if (emptyCells.length === 0) {
+                alert('Semua kotak sudah terisi!');
+                return;
+            }
+            
+            // Get random empty cell
+            const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            const row = randomCell.dataset.row;
+            const col = randomCell.dataset.col;
+            const key = `${row}-${col}`;
+            
+            // Reveal answer
+            randomCell.value = answers[key];
+            randomCell.parentElement.classList.add('correct');
+            randomCell.focus();
+            
+            // Show hint notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(33, 150, 243, 0.95);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 12px;
+                font-size: 18px;
+                font-weight: bold;
+                z-index: 10003;
+                animation: fadeInOut 1.5s ease;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            `;
+            notification.textContent = '💡 Hint: Satu huruf terisi!';
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 1500);
+            
+            updateProgress();
+            saveState();
+            
+            setTimeout(() => {
+                autoCheckComplete();
+            }, 300);
+        }
+
+        // Track current direction
+        let currentDirection = 'across';
+        let selectedWord = null;
+        let lastFocusedCell = null;
+
+        // Smart direction change based on arrow keys
+        function smartDirectionChange(row, col, targetDirection) {
+            // Find word in target direction at current cell
+            for (let wordNum in wordPositions[targetDirection]) {
+                const positions = wordPositions[targetDirection][wordNum];
+                const found = positions.find(p => p.row === row && p.col === col);
+                
+                if (found) {
+                    currentDirection = targetDirection;
+                    selectedWord = wordNum;
+                    highlightWord(currentDirection, selectedWord);
+                    showDirectionIndicator();
+                    activateClue(currentDirection, selectedWord);
+                    return;
+                }
+            }
+            
+            // No word found in target direction at this cell
+            // Just change direction
+            currentDirection = targetDirection;
+            autoSelectWord(row, col);
+        }
+
+        // Toggle direction
+        function toggleDirection() {
+            currentDirection = currentDirection === 'across' ? 'down' : 'across';
+            if (selectedWord) {
+                highlightWord(currentDirection, selectedWord);
+            }
+            
+            // Show direction indicator
+            const indicator = document.createElement('div');
+            indicator.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(102, 126, 234, 0.95);
+                color: white;
+                padding: 20px 40px;
+                border-radius: 12px;
+                font-size: 24px;
+                font-weight: bold;
+                z-index: 10003;
+                animation: fadeInOut 0.6s ease;
+            `;
+            indicator.textContent = currentDirection === 'across' ? '→ MENDATAR' : '↓ MENURUN';
+            document.body.appendChild(indicator);
+            setTimeout(() => indicator.remove(), 600);
+        }
+
+        // Move to next word - follows clue order 1-10
+        function moveToNextWord() {
+            // Get current clue number
+            const currentClueNum = getClueNumber(currentDirection, selectedWord);
+            
+            if (!currentClueNum) {
+                // No current clue, start from clue 1
+                const mapping = clueToWord['1'];
+                currentDirection = mapping.direction;
+                selectedWord = mapping.word;
+            } else {
+                // Find next unlocked clue in order
+                let nextClueNum = parseInt(currentClueNum);
+                let foundUnlocked = false;
+                let attempts = 0;
+                
+                while (!foundUnlocked && attempts < 10) {
+                    nextClueNum++;
+                    if (nextClueNum > 10) nextClueNum = 1; // Wrap around
+                    
+                    const mapping = clueToWord[nextClueNum.toString()];
+                    if (mapping) {
+                        const positions = wordPositions[mapping.direction]?.[mapping.word];
+                        
+                        if (positions) {
+                            // Check if word has any unlocked cell
+                            const hasUnlocked = positions.some(pos => {
+                                const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                                return input && !input.readOnly;
+                            });
+                            
+                            if (hasUnlocked) {
+                                currentDirection = mapping.direction;
+                                selectedWord = mapping.word;
+                                foundUnlocked = true;
+                            }
+                        }
+                    }
+                    
+                    attempts++;
+                }
+                
+                if (!foundUnlocked) {
+                    // All words are complete!
+                    return;
+                }
+            }
+            
+            // Activate clue with animation
+            const clueNum = getClueNumber(currentDirection, selectedWord);
+            if (clueNum) {
+                const clueItems = document.querySelectorAll('.clue-item');
+                document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active'));
+                
+                clueItems.forEach(item => {
+                    const itemClueNum = item.querySelector('.clue-number').textContent.replace('.', '');
+                    if (itemClueNum === clueNum) {
+                        item.classList.add('active');
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        
+                        // Pulse animation
+                        item.style.transform = 'scale(1.05)';
+                        setTimeout(() => {
+                            item.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                });
+            }
+            
+            highlightWord(currentDirection, selectedWord);
+            showDirectionIndicator();
+            
+            // Auto-focus first empty unlocked cell
+            const positions = wordPositions[currentDirection][selectedWord];
+            if (positions && positions.length > 0) {
+                const firstEmpty = positions.find(pos => {
+                    const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                    return input && !input.value && !input.readOnly;
+                });
+                
+                const targetPos = firstEmpty || positions.find(pos => {
+                    const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                    return input && !input.readOnly;
+                });
+                
+                if (targetPos) {
+                    const input = document.querySelector(`input[data-row="${targetPos.row}"][data-col="${targetPos.col}"]`);
+                    if (input) {
+                        setTimeout(() => {
+                            input.focus();
+                            input.select();
+                        }, 100);
+                    }
+                }
+            }
+        }
+
+        // Add CSS animation
+        const animStyle = document.createElement('style');
+        animStyle.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                50% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            }
+        `;
+        document.head.appendChild(animStyle);
+
+        // Check if current word is complete
+        function checkWordComplete(row, col) {
+            if (!selectedWord || !currentDirection) return;
+            
+            const positions = wordPositions[currentDirection]?.[selectedWord];
+            if (!positions) return;
+            
+            // Check if all cells in word are filled and correct
+            let allCorrect = true;
+            positions.forEach(pos => {
+                const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                const key = `${pos.row}-${pos.col}`;
+                if (!input || !input.value || input.value !== answers[key]) {
+                    allCorrect = false;
+                }
+            });
+            
+            if (allCorrect) {
+                // Word complete! Lock all cells in this word
+                positions.forEach(pos => {
+                    const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                    if (input) {
+                        input.readOnly = true;
+                        input.style.cursor = 'not-allowed';
+                        input.style.fontWeight = 'bold';
+                        input.parentElement.classList.add('locked');
+                        input.setAttribute('data-locked', 'true');
+                    }
+                });
+                
+                // Show celebration
+                showWordCompleteAnimation(positions);
+                
+                // Mark clue as complete
+                const clueNum = getClueNumber(currentDirection, selectedWord);
+                if (clueNum) {
+                    const clueItems = document.querySelectorAll('.clue-item');
+                    clueItems.forEach(item => {
+                        const itemClueNum = item.querySelector('.clue-number').textContent.replace('.', '');
+                        if (itemClueNum === clueNum) {
+                            if (!item.innerHTML.includes('✓')) {
+                                item.innerHTML = '✓ ' + item.innerHTML;
+                            }
+                            item.style.textDecoration = 'line-through';
+                            item.style.opacity = '0.6';
+                        }
+                    });
+                }
+            }
+        }
+
+        // Show word complete animation
+        function showWordCompleteAnimation(positions) {
+            positions.forEach((pos, index) => {
+                setTimeout(() => {
+                    const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                    if (input) {
+                        input.parentElement.style.animation = 'none';
+                        setTimeout(() => {
+                            input.parentElement.style.animation = 'correctBounce 0.4s ease';
+                        }, 10);
+                    }
+                }, index * 50);
+            });
+            
+            // Show notification
+            setTimeout(() => {
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: linear-gradient(135deg, #4caf50, #45a049);
+                    color: white;
+                    padding: 20px 40px;
+                    border-radius: 16px;
+                    font-size: 20px;
+                    font-weight: bold;
+                    z-index: 10004;
+                    animation: wordCompleteAnim 1s ease;
+                    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+                `;
+                notification.innerHTML = `✓ Kata Lengkap!`;
+                document.body.appendChild(notification);
+                
+                // Add animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes wordCompleteAnim {
+                        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                        50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+                        100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 1000);
+            }, positions.length * 50);
+        }
+
+        // Sound effects (using Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'correct') {
+                    oscillator.frequency.value = 800;
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                } else if (type === 'wrong') {
+                    oscillator.frequency.value = 200;
+                    oscillator.type = 'sawtooth';
+                    gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.15);
+                } else if (type === 'complete') {
+                    // Word complete sound
+                    oscillator.frequency.value = 1000;
+                    oscillator.type = 'sine';
+                    gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                }
+            } catch (e) {
+                // Silent fail if audio not supported
+            }
+        }
+
+        // Word definitions for highlighting
+        // Mapping dari nomor clue (1-10) ke actual word number dan direction
+        const clueToWord = {
+            '1': { direction: 'down', word: '1' },    // INOVASI (down)
+            '2': { direction: 'down', word: '2' },    // RISIKO (down)
+            '3': { direction: 'down', word: '3' },    // MANAJEMEN (down)
+            '4': { direction: 'across', word: '4' },  // INOVATOR (across)
+            '5': { direction: 'across', word: '5' },  // KREDIT (across)
+            '6': { direction: 'down', word: '5' },    // KEUNTUNGAN (down)
+            '7': { direction: 'down', word: '6' },    // MODAL (down)
+            '8': { direction: 'across', word: '7' },  // SWOT (across)
+            '9': { direction: 'across', word: '8' },  // PELANGGAN (across)
+            '10': { direction: 'across', word: '9' }  // PASAR (across)
+        };
+
+        // Helper function to get clue number from word number and direction
+        function getClueNumber(direction, wordNum) {
+            for (let clueNum in clueToWord) {
+                const mapping = clueToWord[clueNum];
+                if (mapping.direction === direction && mapping.word === wordNum) {
+                    return clueNum;
+                }
+            }
+            return null;
+        }
+
+        // Helper function to activate clue by word number and direction
+        function activateClue(direction, wordNum) {
+            const clueNum = getClueNumber(direction, wordNum);
+            if (clueNum) {
+                const clueItems = document.querySelectorAll('.clue-item');
+                document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active'));
+                
+                clueItems.forEach(item => {
+                    const itemClueNum = item.querySelector('.clue-number').textContent.replace('.', '');
+                    if (itemClueNum === clueNum) {
+                        item.classList.add('active');
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            }
+        }
+
+        const wordPositions = {
+            'across': {
+                '4': [{row: 3, col: 8}, {row: 3, col: 9}, {row: 3, col: 10}, {row: 3, col: 11}, {row: 3, col: 12}, {row: 3, col: 13}, {row: 3, col: 14}, {row: 3, col: 15}],
+                '5': [{row: 7, col: 10}, {row: 7, col: 11}, {row: 7, col: 12}, {row: 7, col: 13}, {row: 7, col: 14}, {row: 7, col: 15}],
+                '7': [{row: 10, col: 2}, {row: 10, col: 3}, {row: 10, col: 4}, {row: 10, col: 5}],
+                '8': [{row: 13, col: 2}, {row: 13, col: 3}, {row: 13, col: 4}, {row: 13, col: 5}, {row: 13, col: 6}, {row: 13, col: 7}, {row: 13, col: 8}, {row: 13, col: 9}, {row: 13, col: 10}],
+                '9': [{row: 15, col: 9}, {row: 15, col: 10}, {row: 15, col: 11}, {row: 15, col: 12}, {row: 15, col: 13}]
+            },
+            'down': {
+                '1': [{row: 1, col: 14}, {row: 2, col: 14}, {row: 3, col: 14}, {row: 4, col: 14}, {row: 5, col: 14}, {row: 6, col: 14}, {row: 7, col: 14}],
+                '2': [{row: 2, col: 8}, {row: 3, col: 8}, {row: 4, col: 8}, {row: 5, col: 8}, {row: 6, col: 8}, {row: 7, col: 8}],
+                '3': [{row: 2, col: 12}, {row: 3, col: 12}, {row: 4, col: 12}, {row: 5, col: 12}, {row: 6, col: 12}, {row: 7, col: 12}, {row: 8, col: 12}, {row: 9, col: 12}, {row: 10, col: 12}],
+                '4': [{row: 3, col: 8}, {row: 3, col: 9}, {row: 3, col: 10}, {row: 3, col: 11}, {row: 3, col: 12}, {row: 3, col: 13}, {row: 3, col: 14}, {row: 3, col: 15}],
+                '5': [{row: 7, col: 10}, {row: 8, col: 10}, {row: 9, col: 10}, {row: 10, col: 10}, {row: 11, col: 10}, {row: 12, col: 10}, {row: 13, col: 10}, {row: 14, col: 10}, {row: 15, col: 10}],
+                '6': [{row: 9, col: 4}, {row: 10, col: 4}, {row: 11, col: 4}, {row: 12, col: 4}, {row: 13, col: 4}]
+            }
+        };
+
+        // Highlight word
+        function highlightWord(direction, number) {
+            // Clear previous highlights
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('highlighted', 'current-cell');
+            });
+
+            if (!wordPositions[direction] || !wordPositions[direction][number]) return;
+
+            const positions = wordPositions[direction][number];
+            positions.forEach(pos => {
+                const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                if (input) {
+                    input.parentElement.classList.add('highlighted');
+                }
+            });
+
+            // Focus first empty cell or first cell
+            const firstEmpty = positions.find(pos => {
+                const input = document.querySelector(`input[data-row="${pos.row}"][data-col="${pos.col}"]`);
+                return input && !input.value;
+            });
+
+            const targetPos = firstEmpty || positions[0];
+            const input = document.querySelector(`input[data-row="${targetPos.row}"][data-col="${targetPos.col}"]`);
+            if (input) {
+                input.focus();
+                input.parentElement.classList.add('current-cell');
+            }
+        }
+
+        // Clue interaction
+        document.querySelectorAll('.clue-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+                
+                const clueNumber = this.querySelector('.clue-number').textContent.replace('.', '');
+                const mapping = clueToWord[clueNumber];
+                
+                if (mapping) {
+                    currentDirection = mapping.direction;
+                    selectedWord = mapping.word;
+                    highlightWord(mapping.direction, mapping.word);
+                    showDirectionIndicator();
+                }
+            });
+        });
+
+        // Smart cell click - auto detect direction
+        document.addEventListener('click', function(e) {
+            const input = e.target.closest('.cell input');
+            if (!input) return;
+
+            const row = parseInt(input.dataset.row);
+            const col = parseInt(input.dataset.col);
+
+            // Auto-detect which words this cell belongs to
+            let possibleWords = { across: [], down: [] };
+            
+            for (let dir in wordPositions) {
+                for (let num in wordPositions[dir]) {
+                    const positions = wordPositions[dir][num];
+                    const found = positions.find(p => p.row === row && p.col === col);
+                    if (found) {
+                        possibleWords[dir].push(num);
+                    }
+                }
+            }
+
+            // Smart direction selection
+            if (possibleWords.across.length > 0 && possibleWords.down.length > 0) {
+                // Cell belongs to both directions - smart toggle
+                if (selectedWord && currentDirection) {
+                    // If clicking same cell, toggle direction
+                    const isCurrentWord = possibleWords[currentDirection].includes(selectedWord);
+                    if (isCurrentWord && input === document.activeElement) {
+                        currentDirection = currentDirection === 'across' ? 'down' : 'across';
+                        selectedWord = possibleWords[currentDirection][0];
+                    } else {
+                        // New cell - prefer across first
+                        currentDirection = 'across';
+                        selectedWord = possibleWords.across[0];
+                    }
+                } else {
+                    // First click - prefer across
+                    currentDirection = 'across';
+                    selectedWord = possibleWords.across[0];
+                }
+            } else if (possibleWords.across.length > 0) {
+                currentDirection = 'across';
+                selectedWord = possibleWords.across[0];
+            } else if (possibleWords.down.length > 0) {
+                currentDirection = 'down';
+                selectedWord = possibleWords.down[0];
+            }
+            
+            if (selectedWord) {
+                // Activate corresponding clue
+                activateClue(currentDirection, selectedWord);
+                
+                highlightWord(currentDirection, selectedWord);
+                
+                // Show direction indicator
+                showDirectionIndicator();
+            }
+        });
+
+        // Show current direction indicator
+        function showDirectionIndicator() {
+            let indicator = document.getElementById('direction-indicator');
+            if (!indicator) {
+                indicator = document.createElement('div');
+                indicator.id = 'direction-indicator';
+                indicator.style.cssText = `
+                    position: fixed;
+                    bottom: 80px;
+                    right: 20px;
+                    background: rgba(102, 126, 234, 0.95);
+                    color: white;
+                    padding: 12px 20px;
+                    border-radius: 12px;
+                    font-size: 16px;
+                    font-weight: bold;
+                    z-index: 10001;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+                    backdrop-filter: blur(10px);
+                    transition: all 0.3s ease;
+                `;
+                document.body.appendChild(indicator);
+            }
+            
+            indicator.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">${currentDirection === 'across' ? '→' : '↓'}</span>
+                    <span>${currentDirection === 'across' ? 'MENDATAR' : 'MENURUN'}</span>
+                    <span style="opacity: 0.8; font-size: 12px;">(${selectedWord || ''})</span>
+                </div>
+            `;
+            
+            // Animate
+            indicator.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                indicator.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function showLockedMessage() {
+            const existingMsg = document.querySelector('.locked-message');
+            if (existingMsg) {
+                existingMsg.remove();
+            }
+            
+            const message = document.createElement('div');
+            message.className = 'locked-message';
+            message.innerHTML = '<i class="fas fa-lock"></i> Kata sudah lengkap!';
+            document.body.appendChild(message);
+            
+            playSound('wrong');
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => message.remove(), 300);
+            }, 2000);
+        }
+
+        // Progress tracker
+        function updateProgress() {
+            const inputs = document.querySelectorAll('.cell input');
+            let filled = 0;
+            inputs.forEach(input => {
+                if (input.value) filled++;
+            });
+            
+            const percentage = Math.round((filled / inputs.length) * 100);
+            
+            // Update or create progress bar
+            let progressBar = document.getElementById('progress-bar');
+            if (!progressBar) {
+                progressBar = document.createElement('div');
+                progressBar.id = 'progress-bar';
+                progressBar.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: ${percentage}%;
+                    height: 4px;
+                    background: linear-gradient(90deg, #a89176, #8b7355);
+                    transition: width 0.3s ease;
+                    z-index: 10000;
+                    box-shadow: 0 2px 8px rgba(139, 115, 85, 0.5);
+                `;
+                document.body.appendChild(progressBar);
+            } else {
+                progressBar.style.width = percentage + '%';
+            }
+
+            // Show percentage
+            let progressText = document.getElementById('progress-text');
+            if (!progressText) {
+                progressText = document.createElement('div');
+                progressText.id = 'progress-text';
+                progressText.style.cssText = `
+                    position: fixed;
+                    top: 15px;
+                    left: 20px;
+                    background: rgba(168, 145, 118, 0.95);
+                    color: #f5ede0;
+                    padding: 8px 16px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    z-index: 10001;
+                    box-shadow: 0 3px 12px rgba(61, 47, 31, 0.3);
+                    backdrop-filter: blur(10px);
+                    font-family: 'Georgia', serif;
+                    border: 2px solid #654d2f;
+                `;
+                document.body.appendChild(progressText);
+            }
+            progressText.textContent = `📊 ${percentage}% Terisi`;
+        }
+
+        // Keyboard shortcuts guide
+        function showKeyboardGuide() {
+            const guide = document.createElement('div');
+            guide.id = 'keyboard-guide';
+            guide.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: rgba(245, 237, 224, 0.98);
+                padding: 20px;
+                border-radius: 12px;
+                box-shadow: 0 6px 24px rgba(61, 47, 31, 0.3);
+                z-index: 10000;
+                font-size: 13px;
+                max-width: 250px;
+                animation: slideInRight 0.5s ease-out;
+                border: 2px solid #a89176;
+                font-family: Georgia, serif;
+                color: #3d2f1f;
+            `;
+            
+            guide.innerHTML = `
+                <div style="font-weight: bold; font-size: 16px; margin-bottom: 12px; color: #8b7355; font-family: Georgia, serif;">⌨️ Pintasan Keyboard</div>
+                <div style="margin-bottom: 8px;"><kbd style="background: #f5ede0; padding: 3px 8px; border-radius: 4px; font-family: Georgia, serif; border: 1px solid #a89176;">←→↑↓</kbd> Navigasi</div>
+                <div style="margin-bottom: 8px;"><kbd style="background: #f5ede0; padding: 3px 8px; border-radius: 4px; font-family: Georgia, serif; border: 1px solid #a89176;">Tab</kbd> Kata berikutnya</div>
+                <div style="margin-bottom: 8px;"><kbd style="background: #f5ede0; padding: 3px 8px; border-radius: 4px; font-family: Georgia, serif; border: 1px solid #a89176;">Space</kbd> Toggle arah</div>
+                <div style="margin-bottom: 8px;"><kbd style="background: #f5ede0; padding: 3px 8px; border-radius: 4px; font-family: Georgia, serif; border: 1px solid #a89176;">Ctrl+Z</kbd> Undo</div>
+                <button onclick="this.parentElement.remove()" style="margin-top: 10px; padding: 6px 12px; background: #8b7355; color: #f5ede0; border: 2px solid #654d2f; border-radius: 6px; cursor: pointer; width: 100%; font-family: Georgia, serif; font-weight: bold;">Tutup</button>
+            `;
+            
+            document.body.appendChild(guide);
+            
+            setTimeout(() => guide.remove(), 10000);
+        }
+
+        // Undo functionality
+        let history = [];
+        let historyIndex = -1;
+
+        function saveState() {
+            const inputs = document.querySelectorAll('.cell input');
+            const state = {};
+            inputs.forEach(input => {
+                const key = `${input.dataset.row}-${input.dataset.col}`;
+                state[key] = input.value;
+            });
+            
+            // Clear forward history
+            history = history.slice(0, historyIndex + 1);
+            history.push(state);
+            historyIndex++;
+            
+            // Limit history to 50 states
+            if (history.length > 50) {
+                history.shift();
+                historyIndex--;
+            }
+        }
+
+        function undo() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                const state = history[historyIndex];
+                const inputs = document.querySelectorAll('.cell input');
+                inputs.forEach(input => {
+                    const key = `${input.dataset.row}-${input.dataset.col}`;
+                    input.value = state[key] || '';
+                    input.parentElement.classList.remove('correct', 'wrong');
+                });
+                updateProgress();
+            }
+        }
+
+        function redo() {
+            if (historyIndex < history.length - 1) {
+                historyIndex++;
+                const state = history[historyIndex];
+                const inputs = document.querySelectorAll('.cell input');
+                inputs.forEach(input => {
+                    const key = `${input.dataset.row}-${input.dataset.col}`;
+                    input.value = state[key] || '';
+                    input.parentElement.classList.remove('correct', 'wrong');
+                });
+                updateProgress();
+            }
+        }
+
+        // Global keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+                undo();
+            } else if (e.ctrlKey && e.key === 'y') {
+                e.preventDefault();
+                redo();
+            } else if (e.key === 'F1') {
+                e.preventDefault();
+                showKeyboardGuide();
+            }
+        });
+
+        // Add input listeners for progress and history
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('.cell input')) {
+                updateProgress();
+                saveState();
+                
+                // Auto-check if complete
+                setTimeout(() => {
+                    autoCheckComplete();
+                }, 300);
+            }
+        });
+
+        // Auto-save to localStorage
+        function saveToLocalStorage() {
+            const inputs = document.querySelectorAll('.cell input');
+            const state = {};
+            inputs.forEach(input => {
+                const key = `${input.dataset.row}-${input.dataset.col}`;
+                if (input.value) state[key] = input.value;
+            });
+            localStorage.setItem('crossword-state', JSON.stringify(state));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('crossword-state');
+            if (saved) {
+                const state = JSON.parse(saved);
+                Object.keys(state).forEach(key => {
+                    const input = document.querySelector(`input[data-row="${key.split('-')[0]}"][data-col="${key.split('-')[1]}"]`);
+                    if (input) {
+                        input.value = state[key];
+                    }
+                });
+                updateProgress();
+                
+                // Show notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 80px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(76, 175, 80, 0.95);
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    z-index: 10002;
+                    animation: slideDown 0.5s ease-out;
+                    font-weight: bold;
+                `;
+                notification.textContent = '✓ Progress dimuat dari penyimpanan';
+                document.body.appendChild(notification);
+                setTimeout(() => notification.remove(), 3000);
+            }
+        }
+
+        // Auto-save every 5 seconds
+        setInterval(saveToLocalStorage, 5000);
+
+        // Timer
+        let startTime = Date.now();
+        let timerInterval;
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            
+            let timerEl = document.getElementById('timer');
+            if (!timerEl) {
+                timerEl = document.createElement('div');
+                timerEl.id = 'timer';
+                timerEl.style.cssText = `
+                    position: fixed;
+                    top: 15px;
+                    right: 20px;
+                    background: rgba(168, 145, 118, 0.95);
+                    color: #f5ede0;
+                    padding: 8px 16px;
+                    border-radius: 20px;
+                    font-size: 14px;
+                    font-weight: bold;
+                    z-index: 10001;
+                    box-shadow: 0 3px 12px rgba(61, 47, 31, 0.3);
+                    backdrop-filter: blur(10px);
+                    font-family: 'Georgia', serif;
+                    border: 2px solid #654d2f;
+                `;
+                document.body.appendChild(timerEl);
+            }
+            
+            timerEl.textContent = `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+        // Initialize
+        createCrossword();
+        saveState(); // Initial state
+        updateProgress();
+        updateTimer();
+        
+        // Load saved progress
+        setTimeout(() => {
+            loadFromLocalStorage();
+            
+            // Auto-start: select first word and focus
+            if (!selectedWord) {
+                currentDirection = 'down';
+                selectedWord = '1'; // First word: INOVASI (down)
+                highlightWord(currentDirection, selectedWord);
+                showDirectionIndicator();
+                
+                // Activate first clue (clue #1)
+                activateClue('down', '1');
+                
+                // Focus first cell
+                const positions = wordPositions.down['1'];
+                if (positions && positions.length > 0) {
+                    const firstPos = positions[0];
+                    const input = document.querySelector(`input[data-row="${firstPos.row}"][data-col="${firstPos.col}"]`);
+                    if (input && !input.value) {
+                        setTimeout(() => {
+                            input.focus();
+                        }, 800);
+                    }
+                }
+            }
+        }, 500);
+        
+        // Auto-save every 3 seconds
+        setInterval(() => {
+            saveState();
+        }, 3000);
+        
+        // Show keyboard guide on first load
+        if (!localStorage.getItem('guide-shown')) {
+            setTimeout(() => {
+                showKeyboardGuide();
+                localStorage.setItem('guide-shown', 'true');
+            }, 2000);
+        }
+
+        // Add CSS for highlighted cells
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+            
+            .cell.highlighted {
+                background: rgba(168, 145, 118, 0.2) !important;
+                box-shadow: 0 0 0 2px rgba(139, 115, 85, 0.4) !important;
+            }
+            
+            .cell.current-cell {
+                background: rgba(168, 145, 118, 0.35) !important;
+                box-shadow: 0 0 0 3px rgba(139, 115, 85, 0.6) !important;
+            }
+            
+            .cell.locked {
+                background: linear-gradient(135deg, #e8dcc8 0%, #d4c5b0 100%) !important;
+                box-shadow: 0 0 0 2px rgba(139, 115, 85, 0.5) !important;
+            }
+            
+            .cell.locked input {
+                color: #3d2f1f !important;
+                font-weight: 900 !important;
+                cursor: not-allowed !important;
+            }
+            
+            .cell.locked:hover {
+                transform: none !important;
+            }
+            
+            kbd {
+                display: inline-block;
+                padding: 3px 8px;
+                background: #f0f0f0;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 12px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Clue highlighting
+        document.querySelectorAll('.clue-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.clue-item').forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
